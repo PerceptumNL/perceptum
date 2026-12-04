@@ -92,6 +92,8 @@ import CTA from '../../components/CTA.astro';
           <input type="text" id="signup-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
         </div>
         <input type="hidden" name="_ts" id="signup-ts" />
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAADfizN2jmXuQ5mdb" data-language="nl"></div>
+        <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
         <button type="submit" class="btn-primary w-full justify-center">Houd mij op de hoogte</button>
         <div id="signup-error" class="hidden text-center p-4 rounded-xl bg-red-50 text-red-700 font-medium" role="alert">
           Er ging iets mis. Probeer het later opnieuw.
@@ -127,6 +129,7 @@ import CTA from '../../components/CTA.astro';
       form.style.display = 'none';
       document.getElementById('signup-success')!.classList.remove('hidden');
     } catch {
+      (window as any).turnstile?.reset();
       errorMsg.classList.remove('hidden');
     }
   });

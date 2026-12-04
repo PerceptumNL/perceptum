@@ -231,6 +231,8 @@ import CTA from '../components/CTA.astro';
           Aanmelden
         </button>
       </form>
+      <div id="newsletter-turnstile" class="cf-turnstile mt-3 flex justify-center" data-sitekey="0x4AAAAAADfizN2jmXuQ5mdb" data-language="nl" data-appearance="interaction-only"></div>
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
       <div id="newsletter-success" class="hidden mt-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
         <div class="flex items-center justify-center gap-3">
           <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
@@ -269,6 +271,8 @@ import CTA from '../components/CTA.astro';
     new FormData(nlForm).forEach((v, k) => { formData[k] = String(v); });
     formData.naam = 'Nieuwsbrief aanmelding';
     formData.bericht = 'Aanmelding via homepage';
+    const nlToken = document.querySelector('#newsletter-turnstile [name="cf-turnstile-response"]') as HTMLInputElement | null;
+    formData['cf-turnstile-response'] = nlToken?.value || '';
     try {
       const res = await fetch('https://forms.bollenstreekdigitaal.nl/api/v1/s/f_e6de503e1d49', {
         method: 'POST',
@@ -279,6 +283,7 @@ import CTA from '../components/CTA.astro';
       nlForm.style.display = 'none';
       document.getElementById('newsletter-success')?.classList.remove('hidden');
     } catch {
+      (window as any).turnstile?.reset('#newsletter-turnstile');
       document.getElementById('newsletter-error')?.classList.remove('hidden');
     }
   });
